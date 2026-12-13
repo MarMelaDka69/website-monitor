@@ -1,5 +1,6 @@
 from typing import Annotated
 from uuid import UUID
+from fastapi import Response
 
 from fastapi import (
     APIRouter,
@@ -80,3 +81,28 @@ async def get_sites(
         redis,
         user_id,
     )
+
+
+@router.delete(
+    "/{site_id}",
+    status_code=204,
+    response_class=Response,
+)
+async def delete_site(
+    site_id: int,
+    user_id: UserID,
+    db: Database,
+):
+    removed = await service.remove_site(
+        db,
+        user_id,
+        site_id,
+    )
+
+    if not removed:
+        raise HTTPException(
+            status_code=404,
+            detail="Site not found in your list",
+        )
+
+    return Response(status_code=204)

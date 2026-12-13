@@ -1,4 +1,5 @@
 from uuid import UUID
+from sqlalchemy import delete
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -72,8 +73,39 @@ async def get_user_sites(
 async def get_all_sites(
     db: AsyncSession,
 ) -> list[Site]:
-    result = await db.execute(
-        select(Site).order_by(Site.id)
+
+    active_subscription = (
+        select(UserSite.site_id)
+        .where(UserSite.site_id == Site.id)
+        .exists()
     )
 
+    statement = (
+        select(Site)
+        .where(active_subscription)
+        .order_by(Site.id)
+    )
+
+    result = await db.execute(statement)
+
     return list(result.scalars().all())
+
+
+async def unsubscribe_user(
+    db: AsyncSession,
+    user_id: UUID,
+    site_id: int,
+) -> bool:
+
+    statement = (
+        delete(UserSite)
+        .where(
+            UserSite.user_id == user_id,
+            UserSite.site_id == site_id,
+        )
+        .returning(UserSite.site_id)
+    )
+
+    result = await db.execute(statement)
+
+    return result.scalar_one_or_none() is not None
