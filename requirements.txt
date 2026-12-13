@@ -5,6 +5,7 @@ asyncpg
 alembic
 redis
 httpx
+aiohttp>=3.12,<4
 pydantic-settings
 jinja2
 pytest
