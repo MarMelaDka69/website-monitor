@@ -260,3 +260,152 @@ def test_api_does_not_check_external_sites(
     )
 
     assert response.status_code == 200
+
+
+
+def test_delete_site(client, headers, domain):
+    response = client.post(
+        "/api/sites",
+        headers=headers,
+        json={"url": domain},
+    )
+
+    assert response.status_code == 200
+
+    site_id = response.json()["id"]
+
+    response = client.delete(
+        f"/api/sites/{site_id}",
+        headers=headers,
+    )
+
+    assert response.status_code == 204
+
+    response = client.get(
+        "/api/sites",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_delete_missing_site(client, headers):
+    response = client.delete(
+        "/api/sites/999999999",
+        headers=headers,
+    )
+
+    assert response.status_code == 404
+
+
+def test_delete_shared_site(client, headers, domain):
+    second_user = {
+        "X-User-ID": str(uuid4())
+    }
+
+    first = client.post(
+        "/api/sites",
+        headers=headers,
+        json={"url": domain},
+    )
+
+    second = client.post(
+        "/api/sites",
+        headers=second_user,
+        json={"url": domain},
+    )
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+
+    site_id = first.json()["id"]
+
+    assert site_id == second.json()["id"]
+
+    response = client.delete(
+        f"/api/sites/{site_id}",
+        headers=headers,
+    )
+
+    assert response.status_code == 204
+
+    first_list = client.get(
+        "/api/sites",
+        headers=headers,
+    )
+
+    second_list = client.get(
+        "/api/sites",
+        headers=second_user,
+    )
+
+    assert first_list.status_code == 200
+    assert second_list.status_code == 200
+
+    assert first_list.json() == []
+    assert len(second_list.json()) == 1
+    assert second_list.json()[0]["id"] == site_id
+
+
+def test_cannot_delete_another_user_site(
+    client,
+    headers,
+    domain,
+):
+    response = client.post(
+        "/api/sites",
+        headers=headers,
+        json={"url": domain},
+    )
+
+    assert response.status_code == 200
+
+    site_id = response.json()["id"]
+
+    other_user = {
+        "X-User-ID": str(uuid4())
+    }
+
+    response = client.delete(
+        f"/api/sites/{site_id}",
+        headers=other_user,
+    )
+
+    assert response.status_code == 404
+
+    response = client.get(
+        "/api/sites",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+
+
+def test_readd_deleted_site(client, headers, domain):
+    response = client.post(
+        "/api/sites",
+        headers=headers,
+        json={"url": domain},
+    )
+
+    assert response.status_code == 200
+
+    site_id = response.json()["id"]
+
+    response = client.delete(
+        f"/api/sites/{site_id}",
+        headers=headers,
+    )
+
+    assert response.status_code == 204
+
+    response = client.post(
+        "/api/sites",
+        headers=headers,
+        json={"url": domain},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["id"] == site_id

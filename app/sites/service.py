@@ -81,3 +81,19 @@ async def list_sites(
         await build_site_response(redis, site)
         for site in sites
     ]
+
+
+async def remove_site(
+    db: AsyncSession,
+    user_id: UUID,
+    site_id: int,
+) -> bool:
+
+    async with db.begin():
+        removed = await repository.unsubscribe_user(
+            db,
+            user_id,
+            site_id,
+        )
+
+    return removed

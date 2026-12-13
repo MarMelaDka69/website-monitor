@@ -3,52 +3,145 @@
 <head>
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Website Monitor</title>
 
-    <link
-        rel="stylesheet"
-        href="/static/style.css"
-    >
-
+    <link rel="stylesheet" href="/static/style.css">
     <script src="/static/app.js" defer></script>
 </head>
 
 <body>
-    <main class="container">
 
-        <header class="header">
-            <h1>Website Monitor</h1>
-            <p>Мониторинг доступности сайтов</p>
-        </header>
+<main class="container">
+
+    <header class="header">
+
+        <div class="brand">
+            <div class="logo">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M2 12h5l3-8 4 16 3-8h5"/>
+
+                </svg>
+            </div>
+
+            <div>
+                <h1>Website Monitor</h1>
+                <p>Панель мониторинга доступности сайтов</p>
+            </div>
+        </div>
+
+        <div class="live-badge" id="connection-status">
+            <span class="live-dot"></span>
+            Подключение...
+        </div>
+
+    </header>
+
+    <section class="stats">
+
+        <article class="stat-card">
+            <span class="stat-label">Всего сайтов</span>
+            <strong id="total-count">—</strong>
+            <span class="stat-description">
+                Отслеживаемые ресурсы
+            </span>
+        </article>
+
+        <article class="stat-card green">
+            <span class="stat-label">Доступны</span>
+            <strong id="online-count">—</strong>
+            <span class="stat-description">
+                Успешная проверка
+            </span>
+        </article>
+
+        <article class="stat-card red">
+            <span class="stat-label">Недоступны</span>
+            <strong id="offline-count">—</strong>
+            <span class="stat-description">
+                Ошибка подключения
+            </span>
+        </article>
+
+        <article class="stat-card gray">
+            <span class="stat-label">Ожидание</span>
+            <strong id="unknown-count">—</strong>
+            <span class="stat-description">
+                Нет актуального статуса
+            </span>
+        </article>
+
+    </section>
+
+    <section class="panel add-panel">
+
+        <h2>Добавить сайт</h2>
 
         <form id="site-form" class="site-form">
 
-            <input
-                id="url-input"
-                type="text"
-                placeholder="Введите адрес сайта"
-                maxlength="2048"
-                autocomplete="off"
-                aria-label="Адрес сайта"
-                required
-            >
+            <input id="url-input"
+                   type="text"
+                   placeholder="https://example.com"
+                   maxlength="2048"
+                   autocomplete="off"
+                   aria-label="Адрес сайта"
+                   required>
 
             <button id="add-button" type="submit">
-                Добавить
+                + Добавить сайт
             </button>
 
         </form>
 
-        <p
-            id="message"
-            class="message"
-            role="status"
-        ></p>
+        <p id="message"
+           class="message"
+           role="status"></p>
+
+    </section>
+
+    <section class="panel monitor-panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h2>Отслеживаемые сайты</h2>
+                <p>Актуальные результаты мониторинга</p>
+            </div>
+
+            <button id="refresh-button"
+                    class="secondary-button"
+                    type="button">
+                ↻ Обновить
+            </button>
+
+        </div>
+
+        <div class="toolbar">
+
+            <input id="search-input"
+                   type="search"
+                   placeholder="Поиск по адресу..."
+                   aria-label="Поиск сайта">
+
+            <select id="status-filter"
+                    aria-label="Фильтр по статусу">
+
+                <option value="all">Все статусы</option>
+                <option value="online">Доступны</option>
+                <option value="offline">Недоступны</option>
+                <option value="unknown">Ожидание</option>
+
+            </select>
+
+        </div>
 
         <div class="table-container">
 
@@ -57,25 +150,38 @@
                     <tr>
                         <th>Адрес сайта</th>
                         <th>Статус</th>
+                        <th>HTTP</th>
                         <th>Последняя проверка</th>
+                        <th>Действия</th>
                     </tr>
                 </thead>
 
                 <tbody id="sites-table">
                     <tr>
-                        <td colspan="3">
-                            Загрузка...
-                        </td>
+                        <td colspan="5">Загрузка...</td>
                     </tr>
                 </tbody>
+
             </table>
 
         </div>
 
-        <footer>
-            Автоматическое обновление каждые 5 секунд
-        </footer>
+    </section>
 
-    </main>
+    <footer>
+
+        <span>
+            <span class="footer-dot"></span>
+            Website Monitor
+        </span>
+
+        <span id="last-refresh">
+            Автоматическое обновление каждые 5 секунд
+        </span>
+
+    </footer>
+
+</main>
+
 </body>
 </html>
