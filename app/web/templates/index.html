@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Website Monitor</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+
+    <script src="/static/app.js" defer></script>
+</head>
+
+<body>
+    <main class="container">
+
+        <header class="header">
+            <h1>Website Monitor</h1>
+            <p>Мониторинг доступности сайтов</p>
+        </header>
+
+        <form id="site-form" class="site-form">
+
+            <input
+                id="url-input"
+                type="text"
+                placeholder="Введите адрес сайта"
+                maxlength="2048"
+                autocomplete="off"
+                aria-label="Адрес сайта"
+                required
+            >
+
+            <button id="add-button" type="submit">
+                Добавить
+            </button>
+
+        </form>
+
+        <p
+            id="message"
+            class="message"
+            role="status"
+        ></p>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Адрес сайта</th>
+                        <th>Статус</th>
+                        <th>Последняя проверка</th>
+                    </tr>
+                </thead>
+
+                <tbody id="sites-table">
+                    <tr>
+                        <td colspan="3">
+                            Загрузка...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <footer>
+            Автоматическое обновление каждые 5 секунд
+        </footer>
+
+    </main>
+</body>
+</html>
