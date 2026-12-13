@@ -3,8 +3,10 @@ import os
 from datetime import datetime, timezone
 from uuid import uuid4
 
-import pytest
+import aiohttp
 import httpx
+import pytest
+
 from fastapi.testclient import TestClient
 from redis import Redis
 
@@ -71,7 +73,10 @@ def test_duplicate_site(client, headers, domain):
         )
 
         assert response.status_code == 200
-        ids.append(response.json()["id"])
+
+        ids.append(
+            response.json()["id"]
+        )
 
     assert len(set(ids)) == 1
 
@@ -200,7 +205,12 @@ def test_status_from_redis(
         )
 
         assert response.status_code == 200
-        assert response.json()[0]["status"] == "unknown"
+
+        site = response.json()[0]
+
+        assert site["status"] == "unknown"
+        assert site["last_checked"] is None
+        assert site["status_code"] is None
 
     finally:
         redis.delete(key)
@@ -227,6 +237,12 @@ def test_api_does_not_check_external_sites(
     monkeypatch.setattr(
         httpx.AsyncClient,
         "send",
+        forbidden_request,
+    )
+
+    monkeypatch.setattr(
+        aiohttp.ClientSession,
+        "_request",
         forbidden_request,
     )
 
