@@ -1,15 +1,23 @@
 import asyncio
+import ipaddress
 import logging
+
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
 
 import aiohttp
 
 from app.monitoring.storage import MonitoringStatus
+
 from app.normalization import (
     InvalidURLError,
     normalize_url,
 )
-from app.monitoring.security import UnsafeAddressError
+
+from app.monitoring.security import (
+    UnsafeAddressError,
+    validate_public_ip,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -25,7 +33,16 @@ async def check_site(
 
     try:
         url = normalize_url(url)
+        host = urlsplit(url).hostname
 
+        try:
+            ip = ipaddress.ip_address(host)
+
+        except ValueError:
+            pass
+
+        else:
+            validate_public_ip(str(ip))
         async with session.get(
             url,
             allow_redirects=False,
@@ -44,8 +61,7 @@ async def check_site(
     ) as exc:
 
         logger.warning(
-            "Website check failed: %s (%s)",
-            url,
+            "Website check failed (%s)",
             type(exc).__name__,
         )
 

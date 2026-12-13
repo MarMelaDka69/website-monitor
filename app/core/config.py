@@ -1,6 +1,6 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
-
+from pydantic import Field, model_validator
 
 class Settings(BaseSettings):
     POSTGRES_HOST: str = "postgres"
@@ -13,10 +13,14 @@ class Settings(BaseSettings):
     REDIS_PORT: int = 6379
     REDIS_DB: int = 0
 
-    CHECK_INTERVAL: int = 60
-    REQUEST_TIMEOUT: int = 10
-    STATUS_TTL: int = 180
-    MAX_CONCURRENT_CHECKS: int = 10
+    CHECK_INTERVAL: int = Field(default=60, gt=0)
+    REQUEST_TIMEOUT: int = Field(default=10, gt=0)
+    STATUS_TTL: int = Field(default=180, gt=0)
+    MAX_CONCURRENT_CHECKS: int = Field(
+        default=10,
+        ge=1,
+        le=100,
+    )
 
     USER_AGENT: str = "WebsiteMonitor/1.0"
 
@@ -49,3 +53,11 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+@model_validator(mode="after")
+def validate_monitoring_settings(self):
+    if self.STATUS_TTL <= self.CHECK_INTERVAL:
+        raise ValueError(
+            "STATUS_TTL must be greater than CHECK_INTERVAL"
+        )
+
+    return self
